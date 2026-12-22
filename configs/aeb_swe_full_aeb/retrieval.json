@@ -1,0 +1,7 @@
+{
+  "include_weakened": true,
+  "maximum_retrieved_experiences": 20,
+  "relation_expansion": true,
+  "version": "aeb-selective-retrieval-v1",
+  "weakened_maximum_binding_strength": "ADVISE"
+}

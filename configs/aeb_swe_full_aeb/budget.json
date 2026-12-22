@@ -1,0 +1,19 @@
+{
+  "advice_count": 12,
+  "context_length": 128000,
+  "control_cost": 20.0,
+  "enforcement_count": 8,
+  "environment_steps": 250,
+  "execution_input_tokens": 30000000,
+  "execution_model_calls": 250,
+  "execution_output_tokens": 50000,
+  "learning_input_tokens": 2048160000,
+  "learning_model_calls": 17068,
+  "learning_output_tokens": 24296800,
+  "post_task_wall_time_seconds": 520000,
+  "reconsideration_count": 0,
+  "redirect_count": 8,
+  "retries": 0,
+  "semantic_retries": 1,
+  "task_wall_time_seconds": 70000
+}
