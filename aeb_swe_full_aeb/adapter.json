@@ -1,0 +1,12 @@
+{
+  "advice_delivery": "current_ordinary_agent_prompt_typed_one_shot",
+  "benchmark": "swebench",
+  "binding_evidence_channel": "structured_binding_decision_cycles_and_events",
+  "execution_unit": "miniswe_agent_action_cycle",
+  "learner_episode_view": "aeb.learner_episode_view.v1.7.4",
+  "observation_injection": false,
+  "official_evaluator_visible_to_learner": false,
+  "schema_version": "aeb.swebench_adapter_config.v1",
+  "shell_observation_channel": "miniswe_action_observation_template",
+  "submission_sentinel": "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
+}

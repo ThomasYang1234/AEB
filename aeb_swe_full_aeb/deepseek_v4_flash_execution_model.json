@@ -1,0 +1,15 @@
+{
+  "api_key_environment": "DEEPSEEK_API_KEY",
+  "api_model": "deepseek-v4-flash",
+  "base_url_environment": "DEEPSEEK_BASE_URL",
+  "default_base_url": "https://api.deepseek.com",
+  "drop_params": true,
+  "model": "deepseek/deepseek-v4-flash",
+  "openai_execution_fallback": false,
+  "provider": "deepseek",
+  "role": "execution_model",
+  "sdk_max_retries": 0,
+  "temperature": 0.0,
+  "thinking_mode": "disabled",
+  "transport": "litellm_deepseek_chat_completions"
+}
