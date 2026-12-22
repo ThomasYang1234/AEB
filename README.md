@@ -177,4 +177,18 @@ The offline checks above verify startup, snapshot loading and one synthetic deci
 
 ## Licensing and third-party code
 
-See the repository [LICENSE](LICENSE). This project builds on ReasoningBank. The WebArena [trajectory helpers](aeb/campaign/trajectory_helpers.py) were adapted from `WebArena/induce_memory.py` and retain the Google LLC copyright and Apache 2.0 notice. The [upstream Apache 2.0 license](LICENSES/Apache-2.0.txt) is included separately. The benchmark environments, external agents, datasets and evaluation harnesses are distributed under their own terms.
+See the repository [LICENSE](LICENSE). This project builds on [ReasoningBank](https://github.com/google-research/reasoning-bank). The WebArena [trajectory helpers](aeb/campaign/trajectory_helpers.py) were adapted from `WebArena/induce_memory.py` and retain the Google LLC copyright and Apache 2.0 notice. The [upstream Apache 2.0 license](LICENSES/Apache-2.0.txt) is included separately. The benchmark environments, external agents, datasets and evaluation harnesses are distributed under their own terms.
+
+## Citation
+
+If you find this work useful, please kindly cite our paper:
+
+```latex
+@inproceedings{yang2027aeb,
+  title = {How should experience act? Adaptive experience binding for agent self-evolution},
+  author = {Yang, Boan and Shen, Leming and Zheng, Yuanqing},
+  booktitle = {International Conference on Learning Representations},
+  year = {2027},
+  url = {https://openreview.net/forum?id=ej4ne25ZzJ}
+}
+```
