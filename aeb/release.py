@@ -8,8 +8,8 @@ from .binder.retrieval_schemas import RetrievalConfig
 from .campaign.live_hooks import LiveMethodRuntimeHook
 from .campaign.method_runtime import runtime_for, CampaignPhase
 
-PROFILES = {"swebench": "aeb_v2_2_0_swe_full_aeb",
-            "webarena": "aeb_v2_2_0_runtime_r2_final_webarena"}
+PROFILES = {"swebench": "aeb_swe_full_aeb",
+            "webarena": "aeb_final_webarena"}
 
 
 def runtime(benchmark, mode, memory, *, snapshot=None, create=False, campaign="local"):
