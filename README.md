@@ -186,7 +186,7 @@ If you find this work useful, please kindly cite our paper:
 ```latex
 @inproceedings{yang2027aeb,
   title = {How should experience act? Adaptive experience binding for agent self-evolution},
-  author = {Yang, Boan and Shen, Leming and Zheng, Yuanqing},
+  author = {Boan Yang and Leming Shen and Yuanqing Zheng},
   booktitle = {International Conference on Learning Representations},
   year = {2027},
   url = {https://openreview.net/forum?id=ej4ne25ZzJ}
