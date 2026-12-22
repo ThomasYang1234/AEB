@@ -4,22 +4,94 @@ Implementation of *How Should Experience Act? Adaptive Experience Binding for Ag
 
 AEB learns from completed tasks and uses that experience to guide an agent during later tasks. Before the agent proposes an action, the Binder can add guidance to its prompt. After the proposal, the Binder checks whether an applicable experience justifies redirecting the action. The same Binder works with SWE-bench and WebArena.
 
-This repository contains the full method, both environment adapters, and offline tests. The [implementation notes](CHANGES.md) describe changes since the paper, including a [MiniSWE retry heuristic](#miniswe-retry-evidence).
+The [Python package](aeb/) implements Full AEB. The two [environment profiles](configs/) share a Binder. The [MiniSWE retry heuristic](#miniswe-retry-evidence) describes an implementation change since the paper.
 
-## Run locally
+## Quick start
 
-Use Python 3.11 or later from the repository root. The offline suite was exercised on Python 3.13.9. Use a short writable temporary path on Windows, or a Linux checkout, because immutable checkpoints contain nested transaction paths.
+Run from the repository root with Python 3.11 or newer. Use a short writable path on Windows because snapshots contain nested transaction files. The offline commands need no API key, model service, browser or Docker daemon.
 
-```sh
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pytest -q
-python -m examples.offline --benchmark swebench
-python -m examples.offline --benchmark webarena
+**Bash (Linux, macOS or WSL)**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install jsonschema==4.25.0
 ```
 
-PowerShell users can invoke `.venv\Scripts\python.exe` directly. The demo creates a temporary **synthetic** store. Its executor records strings without running shell commands or opening a browser. The first proposal passes. On a failed action with explicitly observed lack of progress, an identical proposal can be redirected to `git status --short` or `noop()`. Later steps exercise downgrade and release. No API key, GPU, dataset, network or Docker service is needed for these offline paths.
+**PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install jsonschema==4.25.0
+```
+
+Create an empty store in a new directory and inspect its initial snapshot.
+
+```sh
+python -m aeb.store.cli init --root memory/swe --benchmark swebench
+python -m aeb memory/swe --benchmark swebench --snapshot M_000000
+python -m aeb.store.cli init --root memory/web --benchmark webarena
+python -m aeb memory/web --benchmark webarena --snapshot M_000000
+```
+
+The inspection command reports snapshot `M_000000` with no active experiences. On later runs, skip initialization. Keep metadata, versioned records, indexes and snapshots together. A snapshot directory alone contains references.
+
+For one offline decision, run the following Python snippet after initializing the SWE store. Its callbacks only record strings.
+
+```python
+from aeb.release import LiveMethodRuntimeHook, runtime, step
+
+agent = runtime("swebench", "full", "memory/swe", snapshot="M_000000")
+hook = LiveMethodRuntimeHook(agent, task_id="offline", stream_position=1)
+sent = []
+
+def record(action):
+    sent.append(action)
+    return {"returncode": 0, "output": "synthetic"}
+
+_, trace = step(hook, {}, lambda packet: "git status --short", record)
+hook.finalize_task({})
+print(trace["effective"], sent)
+```
+
+Expect `NOOP` and one recorded proposal. An empty store cannot enforce a requirement.
+
+## DeepSeek API key
+
+Only connected runs need credentials. The included DeepSeek learning profile uses the OpenAI-compatible SDK with `DEEPSEEK_API_KEY`. No separate OpenAI key is required for that profile. The acting agent is configured separately.
+
+1. Obtain a key from the [DeepSeek platform](https://platform.deepseek.com/api_keys). See the [provider setup guide](https://api-docs.deepseek.com/).
+2. In the activated environment, run `python -m pip install openai tiktoken` for live learning.
+3. Set the key in the terminal that will launch the host agent. These commands prompt privately and use the default endpoint, `https://api.deepseek.com`. Leave the optional `DEEPSEEK_BASE_URL` unset unless you trust the destination.
+
+**Bash**
+
+```bash
+unset DEEPSEEK_BASE_URL
+read -r -s -p 'DeepSeek API key: ' DEEPSEEK_API_KEY
+printf '\n'
+export DEEPSEEK_API_KEY
+```
+
+**PowerShell**
+
+```powershell
+Remove-Item Env:DEEPSEEK_BASE_URL -ErrorAction SilentlyContinue
+$secureKey = Read-Host 'DeepSeek API key' -AsSecureString
+$env:DEEPSEEK_API_KEY = [System.Net.NetworkCredential]::new('', $secureKey).Password
+Remove-Variable secureKey
+```
+
+Check only whether a value is present. This does not show the key or contact the provider.
+
+```sh
+python -c "import os; print('configured' if os.getenv('DEEPSEEK_API_KEY', '').strip() else 'missing')"
+```
+
+Keep the key out of source files, JSON, logs and prompts. This package does not automatically load `.env`. Keep credentials on the host and exclude them from the task sandbox. To clear the variable after use, run `unset DEEPSEEK_API_KEY` in Bash or `Remove-Item Env:DEEPSEEK_API_KEY` in PowerShell.
+
+**Model availability.** The profiles target the historical `deepseek-v4-flash` model. Appendix A.9 reports its discontinuation. A configured key alone cannot restore access. The code does not automatically switch models. Live calls can incur charges.
 
 ## Five binding actions
 
@@ -33,19 +105,11 @@ At each decision, the Binder selects one of the five actions in Equation (9) for
 | `DOWNGRADE` | Relax a previous strong intervention, typically to advice. |
 | `RELEASE` | End the experience's influence for the rest of this task. |
 
-The demo reports both the pre-action decision and the effect after a proposal. For example, an advice packet can precede enforcement in the same cycle. Freezing the store disables learning and preserves the same binding policy.
-
-## Save and inspect a synthetic store
-
-```sh
-python -m examples.offline --save synthetic-store
-python -m examples.offline --memory synthetic-store --snapshot M_000001
-python -m aeb synthetic-store --benchmark swebench --snapshot M_000001
-```
-
-Use a new directory for `--save`. The demo never learns. Keep a store's metadata, versioned records, indexes and snapshots together. A snapshot directory alone contains references. Do not distribute private stores, credentials, logs or benchmark materials.
+An advice packet can precede enforcement in the same cycle. Freezing the store disables learning and keeps the same binding policy.
 
 ## Use an existing agent
+
+The integration below assumes you have an existing snapshot and an agent that supplies the callbacks. Replace `M_000250` with an actual snapshot ID from your store.
 
 `aeb/release.py` selects the original per-environment activation, retrieval, policy and intervention settings under `configs/`. Use `runtime("swebench", "full", path, create=True)` once for a **new** empty evolving store. Omit `create` to reopen your own working store. Pass `snapshot="M_000250"` to pin that version read-only even if the current head is later. Always work on a copy of research data.
 
@@ -84,11 +148,11 @@ Look for `swe_unchanged_failed_retry` in the reasons for each retrieved experien
 
 Provision BrowserGym, AgentLab, configured WebArena sites and the official evaluator, or mini-SWE-agent, sandboxed SWE-bench Verified repositories and its official harness. Integrate the hooks at the agent prompt, proposal, dispatch and observation boundaries. This distribution excludes private campaign controllers, model credentials, benchmark instances, modified third-party agent trees and scoring services.
 
-Live learning also requires `openai`, `tiktoken` and the provider configuration. The included historical DeepSeek profiles read `DEEPSEEK_API_KEY` and optionally `DEEPSEEK_BASE_URL` from the environment. The paper reports discontinuation of V4-Flash in Appendix A.9. Provider availability and aliased model identity have not been verified. No automatic substitution is made. Do not use this profile as a V4.1 or GPT-4o reproduction.
-
-For a connected run with the matching execution model, call `aeb.release.learn_after_task(hook, finalized_result, new_private_directory)` after `hook.finalize_task(...)` and before starting the next task. It can incur charges and saves private learner evidence. Supply the original task context and agent response through the hook. Never pass official scoring results to the learner. The evolving store advances through its transaction interface. Frozen mode refuses learning before any provider call or write. The demo and replay do not invoke this helper.
+For a connected run with the matching execution model, call `aeb.release.learn_after_task(hook, finalized_result, new_private_directory)` after `hook.finalize_task(...)` and before starting the next task. It can incur charges and saves private learner evidence. Supply the original task context and agent response through the hook. Never pass official scoring results to the learner. The evolving store advances through its transaction interface. Frozen mode refuses learning before any provider call or write. The offline commands and replay do not invoke this helper.
 
 ## Diagnose a run
+
+For replay, supply your own trusted store, matching snapshot ID and original private hook log.
 
 ```sh
 python -m aeb COPY_OF_MEMORY --benchmark swebench --snapshot M_000250 --hook PRIVATE_ORIGINAL.live_hook_integrity.json
@@ -109,6 +173,8 @@ Use `LiveMethodRuntimeHook(..., output_path=...)` for compact diagnostics. Priva
 
 ## Validation and scope
 
-Offline tests cover both adapters, all five binding actions, action dispatch, frozen snapshots and task boundaries. The examples use synthetic observations. Replay holds the agent's proposals fixed and cannot measure the outcome of a changed action. We have not reproduced the paper's benchmark scores with this code.
+The offline checks above verify startup, snapshot loading and one synthetic decision. They do not run a benchmark. No benchmark score has been reproduced with this version.
 
-See [implementation notes](CHANGES.md) for the differences from the experimental code and [third-party notices](THIRD_PARTY.md) for upstream sources and external dependencies.
+## Licensing and third-party code
+
+See the repository [LICENSE](LICENSE). This project builds on ReasoningBank. The WebArena [trajectory helpers](aeb/campaign/trajectory_helpers.py) were adapted from `WebArena/induce_memory.py` and retain the Google LLC copyright and Apache 2.0 notice. The [upstream Apache 2.0 license](LICENSES/Apache-2.0.txt) is included separately. The benchmark environments, external agents, datasets and evaluation harnesses are distributed under their own terms.
