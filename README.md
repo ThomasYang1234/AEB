@@ -1,6 +1,6 @@
 # Adaptive Experience Binding (AEB)
 
-Implementation of *How Should Experience Act? Adaptive Experience Binding for Agent Self-Evolution* (ICLR 2027).
+Implementation of [*How Should Experience Act? Adaptive Experience Binding for Agent Self-Evolution*](https://arxiv.org/abs/2612.33228) (ICLR 2027).
 
 AEB learns from completed tasks and uses that experience to guide an agent during later tasks. Before the agent proposes an action, the Binder can add guidance to its prompt. After the proposal, the Binder checks whether an applicable experience justifies redirecting the action. The same Binder works with SWE-bench and WebArena.
 
