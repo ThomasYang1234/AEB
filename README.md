@@ -6,6 +6,10 @@ AEB learns from completed tasks and uses that experience to guide an agent durin
 
 The [Python package](aeb/) implements Full AEB. The two [environment profiles](configs/) share a Binder. The [MiniSWE retry heuristic](#miniswe-retry-evidence) describes an implementation change since the paper.
 
+## A DeepSeek Harness plugin based on this research
+
+If you’re interested in our work, you can try our [DeepSeek Harness plugin](https://github.com/ThomasYang1234/dsh-plugin-aeb) built on this research, designed to improve the everyday experience of managing agent memory.
+
 ## Quick start
 
 Run from the repository root with Python 3.11 or newer. Use a short writable path on Windows because snapshots contain nested transaction files. The offline commands need no API key, model service, browser or Docker daemon.
